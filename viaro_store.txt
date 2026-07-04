@@ -1,0 +1,193 @@
+VIARO® — IMMERSIVE WORLD WEBSITE — MASTER PROMPT
+Project: Single-page immersive 3D scroll experience for VIARO® luxury fashion brand. Built with Three.js, GSAP ScrollTrigger, WebGL. Dark luxury aesthetic. Brand colors: matte black #0D0D0D, VIARO red #FF2D2D, off-white #F5F5F5. Fonts: Poppins (headings), Montserrat (body).
+
+SCENE 1 — TIMES SQUARE NYC (Hero Entry)
+Environment: Hyper-realistic real-time 3D Times Square at night. Camera positioned at street level in the center of the intersection, looking forward. The viewer is standing in the middle of Times Square.
+Buildings: 6–8 tall skyscraper facades surrounding the intersection, all dark glass and steel. Each building has large LED billboard panels covering the upper 60% of each facade. The billboards are animated — cycling through VIARO® campaign imagery: the logo on black, the V-mark in red, product shots (charcoal t-shirt, bomber jacket), the tagline "LIVE IN STYLE.", and a full red-background panel with white VIARO® wordmark. Billboards should feel like real Times Square LED screens — bright, high contrast, slightly glowing, with color bleed onto surrounding surfaces.
+Ground: Wet asphalt reflecting the LED colors and street lights. Subtle puddle reflections. White pedestrian crossing stripes.
+People: 15–25 animated low-poly pedestrian figures walking across the intersection in all directions — realistic walking cycles, varying speeds, varying directions, scattered naturally. They cast soft shadows. Silhouette-style, dark clothing.
+VIARO Store: Directly ahead (center-bottom of frame), the VIARO® flagship storefront is visible — matte black facade, red backlit "VIARO®" channel letters, large glass windows showing interior warm lighting, a square V-mark projecting sign box above the entrance glowing red.
+Atmosphere: Night. Heavy ambient orange/red city glow from the LED screens. Faint fog/haze for depth. Light rain particles (optional). Red and white light from signs casting colored light pools on the wet ground.
+UI Overlay: VIARO® wordmark fades in center-top. "LIVE IN STYLE." tagline below. Subtle scroll indicator at bottom: a thin red line pulsing downward. No other UI.
+Interaction: Mouse move causes very subtle parallax across the entire scene (buildings shift slightly, people shift slightly). Feels alive and breathing.
+
+SCENE 2 — DRONE ZOOM TO STORE (Transition)
+Trigger: User scrolls down.
+Camera movement: Camera lifts up from street level (Y: 1.8 → 40) while pushing forward slightly. Then executes a sweeping drone arc — rises above Times Square, tilts down to look at the VIARO store roof and frontage from above, then dives forward and down in a cinematic curve, arriving directly in front of the VIARO® Men store entrance at eye level (Y: 1.8, Z: just outside the door).
+Speed: The entire drone transition takes approximately 200vh of scroll, with GSAP scrub:1.5 so it feels physically controlled by the scroll.
+Details during transition: As camera rises, see the full Times Square layout from above — grid of streets, roof of VIARO store with V-mark inlay visible. As camera dives, store fascia fills the frame. "VIARO® MEN" text on the fascia becomes readable at close range.
+Audio cue (optional): Whoosh sound on drone rise.
+
+SCENE 3 — MEN'S STORE — 3D STUDIO VIEW (Interior)
+Entry: Camera passes through the glass door of VIARO Men. The door opens (animate: door panels rotate outward on Y axis as camera approaches). A brief flash of light — interior warm lighting hits the lens.
+Interior environment — full 3D studio showroom:
+The VIARO Men interior is a proper luxury retail studio. Every surface has real material quality:
+
+Floor: Polished dark concrete with subtle VIARO V-mark inlay at center in brushed steel. Slight reflectivity — mannequin feet and shelf bases reflected in floor.
+Walls: Matte black painted concrete. Left wall has a full-height mirror (reflective, shows the room). Right wall has built-in illuminated shelving (backlit with warm amber light) displaying folded garments — charcoal tees, folded perfectly, stacked 3 high.
+Ceiling: Exposed black painted ceiling with 6 track lights (MeshAreaLight equivalents in Three.js) aimed at product displays. Slight lens flare on each bulb.
+Center of room: A long black steel display table (4m × 1m) with 3 product hero items laid flat, each lit from above: the charcoal crewneck tee, the nightfall bomber jacket folded open, the V-mark signet ring on a small black pedestal.
+Left side: 3 full-body male mannequins in VIARO outfits (box/cylinder geometry but dressed — torso + limb geometry with material-colored clothing). Mannequins: (1) charcoal tee + black trousers, (2) tailored overshirt, (3) nightfall bomber. Each mannequin on a circular metal base with a small spotlight.
+Right side: Hanging garment rail — 8 garments hanging (represented as flat planes with fabric texture shading, swaying subtly). Below the rail, a low black shelf with accessories.
+Back wall: Full bleed VIARO® campaign image — oversized print or illuminated panel showing a male model wearing the collection. Red accent lighting from below.
+Ambience: The room feels still, deliberate, quiet. Slight dust particles floating in the light beams. Very minimal.
+
+Camera behavior inside store:
+
+Camera starts at entrance, slowly drifts forward (auto on scroll).
+At scroll midpoint, camera pans left to show mannequins.
+At scroll ¾ point, camera pans right to show shelving wall.
+Throughout, HTML product cards appear overlaid on specific items (floating above products): name, price, "ADD TO BAG" button.
+
+Product cards (HTML overlay): Appear as minimal dark cards near each product. Hover expands slightly. Click → adds to cart.
+Duration: ~300vh of scroll.
+
+SCENE 4 — DRONE OUT + MOVE TO WOMEN'S STORE (Transition)
+Trigger: After men's store scroll completes.
+Camera: Reverses back through the men's store door, door closes behind. Camera lifts (drone rise) above street level, moves laterally along the building facade, reveals VIARO® WOMEN store 20 units further along the same street. Drone descends toward the women's store entrance. Clean, purposeful movement.
+Street view during transition: The boulevard is visible — wet pavement, a few pedestrian silhouettes, lamp posts with warm amber glow, the women's store facade coming into frame.
+Duration: ~100vh.
+
+SCENE 5 — WOMEN'S STORE — 3D STUDIO VIEW (Interior)
+Entry: Same door-open animation. Interior light warmth slightly different — softer, more ambient.
+Interior environment — Women's studio:
+Same architectural shell as men's but different material treatment and display arrangement:
+
+Floor: Same polished dark concrete but with lighter stone-effect veining detail.
+Walls: Deep charcoal with a single large framed photograph (black and white, female model in VIARO blazer) on the left wall, spotlit.
+Center: A circular black steel pedestal table (1.5m diameter, lower than men's) with 3 women's items displayed: the eclipse blazer draped over a form, the chain necklace on a velvet bust, the slip dress on a slender mannequin.
+Left side: 3 female mannequins: (1) eclipse blazer + wide-leg trousers, (2) charcoal slip dress, (3) blazer open over charcoal t-shirt.
+Right side: Floor-to-ceiling display cabinet (glass-fronted, dark frame) with shelving showing folded items and accessories.
+Back wall: Campaign panel — female model, same oversized format, backlit.
+Lighting: Warmer, slightly lower key than men's. More intimate feel.
+
+Same product overlay system — floating HTML cards per item.
+Duration: ~300vh.
+
+SCENE 6 — MAIN CATALOG AREA (Brand Showcase)
+Environment: Camera exits the women's store and moves to a wide open area — think a gallery or showroom space between the stores and the office. The camera is now at street level looking at a central display area.
+Content:
+
+Left side: A large illuminated display board showing the full SS/26 catalog — grid of product images in real-time rendered panels (HTML overlay grid of 6 products: 3 men, 3 women), each with name + price.
+Center: Brand statement rendered large in 3D space — "MODERN. MINIMAL. MADE FOR THE NOW." in white raised lettering on a dark wall, with a red underline.
+Right side: Material swatches displayed — dark fabric, brushed metal, velvet — as actual textured 3D planes, each labeled.
+Floor has VIARO® V-mark as a large floor mosaic.
+
+Camera: Slow lateral drift across the display area. HTML catalog items are clickable.
+Duration: ~150vh.
+
+SCENE 7 — OFFICE EXTERIOR
+Environment: Camera moves forward from the catalog area. The VIARO® headquarters building facade fills the frame. This is a 5-story premium office building:
+
+Full matte black steel + glass facade
+Ground floor: Solid black with large brushed-steel VIARO® lettering (not backlit — embossed, catches light)
+Upper floors: Floor-to-ceiling glass, warm interior light visible, silhouettes of office activity visible through glass
+Main entrance: A wide glass revolving door with V-mark etched in glass, flanked by two vertical red neon strips
+Exterior planting: Two sculptural dark-leafed trees in concrete planters flanking the entrance
+The overall feeling: A brand building in a premium business district. Quiet authority.
+
+Camera: Approaches the building facade, tilts up to show full height, then descends back to entrance level. Revolving door begins to spin slowly.
+Duration: ~100vh.
+
+SCENE 8 — OFFICE INTERIOR (Contact + About + All Info)
+Entry: Camera passes through the revolving door — glass panels rotate. Brief reception lobby flash.
+Interior environment — proper office room, full 3D:
+This is the most detailed interior. A real working office aesthetic — premium but minimal.
+
+Reception desk: Long black stone desk directly ahead. Behind it, a wall-mounted illuminated VIARO® logo. A sleek monitor on the desk.
+Floor: Dark wood herringbone pattern.
+Ceiling: Exposed concrete with suspended black cylindrical pendant lights in a row.
+Left side wall: A gallery-style arrangement of 4 framed prints — campaign shots, brand imagery. Each spotlit.
+Right side wall: Glass partition revealing a meeting room beyond — long black table, 6 chairs, whiteboard with VIARO® branding. Backlit.
+Center room: Two low black sofas facing each other across a coffee table. A coffee table book of the VIARO catalog sits on it.
+Back wall: Large window — city view (the Times Square from scene 1, now seen from inside). Red neon VIARO sign visible outside through the window at night.
+
+HTML sections appear as the camera moves through the office:
+As the camera drifts forward through the space, different sections of the website reveal:
+
+ABOUT US panel materializes on the left wall (slides in like a framed piece): Brand story text, founding year, mission.
+CONTACT panel materializes as a floating UI over the reception desk: Address, email, phone, Instagram, contact form.
+CAREERS / FAQ floats over the meeting room area.
+NEWSLETTER SIGNUP appears at the coffee table — minimal email input.
+
+Checkout integration: A floating cart drawer is always accessible — clicking the bag icon in the navbar slides it in from the right.
+Duration: ~400vh.
+
+TECHNICAL REQUIREMENTS
+Engine: Three.js r165 via npm or CDN. GSAP 3.12 + ScrollTrigger. No Lenis (native scroll). Vite as build tool for production; standalone HTML for quick preview.
+Rendering:
+
+ACESFilmicToneMapping, exposure 0.95
+PCFSoftShadowMap
+FogExp2 for all outdoor scenes (dark blue-black, density 0.006)
+No fog indoors — replace with interior ambient + directional
+
+Materials (PBR):
+
+All facades: MeshStandardMaterial, roughness 0.9, metalness 0.05
+Metal surfaces: roughness 0.2, metalness 0.88
+Glass: transmission 0.9, roughness 0.04, metalness 0.95
+Emissive signs: emissiveIntensity 1.2–1.8
+Floor concrete: roughness 0.95, slight envMap reflection
+
+Lighting per scene:
+
+Times Square: 8 point lights (red, amber, white, blue from different screens) + ambient 0.08 intensity
+Store interiors: Warm directional (3200K equivalent), 6 track spot-equivalents (point lights narrow distance), ambient 0.12
+Office: Warm ambient 0.18, pendant lights as point lights, window light from behind (cool directional)
+
+People (Times Square): InstancedMesh — 20 instances of simple box-rig character, each with a randomised walk cycle offset. AnimationMixer not needed — manually update rotation/position in the loop using Math.sin(elapsed + offset).
+Billboard screens: PlaneGeometry with animated texture (CanvasTexture updated each frame cycling through brand content). Or: Use a sequence of MeshStandardMaterial emissive swaps on a timer (simpler, more performant).
+Camera path: GSAP timeline with scrub:1.4. 24 total waypoints. Each waypoint defines [posX, posY, posZ, lookX, lookY, lookZ]. Camera.position.lerp() in the RAF loop creates smoothness on top of GSAP.
+Performance targets:
+
+60fps on a mid-range laptop GPU
+Total scene geometry: under 200k triangles
+All store interiors: load on demand (add to scene when camera enters zone, remove when camera leaves)
+Compress all textures to WebP, max 1024×1024
+
+Scroll total: ~1650vh across 8 scenes.
+File structure (Vite project):
+viaro-immersive/
+├── index.html
+├── src/
+│   ├── main.js
+│   ├── config.js
+│   ├── world/
+│   │   ├── Scene.js
+│   │   ├── Camera.js
+│   │   └── Lights.js
+│   ├── scenes/
+│   │   ├── TimesSquare.js
+│   │   ├── DroneTransition.js
+│   │   ├── MensStore.js
+│   │   ├── WomensStore.js
+│   │   ├── Catalog.js
+│   │   ├── OfficeExterior.js
+│   │   └── OfficeInterior.js
+│   ├── characters/
+│   │   └── PedestrianSystem.js
+│   ├── ui/
+│   │   ├── Overlays.js
+│   │   ├── Cart.js
+│   │   └── Contact.js
+│   └── utils/
+│       ├── math.js
+│       └── loader.js
+├── public/
+│   ├── models/     (.glb files)
+│   ├── textures/   (.webp files)
+│   └── audio/
+├── package.json
+└── vite.config.js
+
+BRAND IDENTITY IN 3D SPACE
+Every 3D environment must consistently express:
+
+Red appears only as: signs, V-mark, accent lights, neon strips, emissive details
+Black is the dominant surface for all architecture
+Off-white for all typography and label text
+No bright colors anywhere except red and amber street lighting
+Every interior feels like a high-end editorial fashion shoot set
+The V-mark appears in: floor inlays, sign projections, door etching, ring product, billboard
+Typography on all HTML overlays: Poppins 700 for headings, Montserrat 300 for body, 0.3em letter-spacing on all caps labels
