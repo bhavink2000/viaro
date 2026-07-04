@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VIARO® — Live in Style</title>
+  <meta name="description" content="Immersive 3D scroll experience for VIARO® luxury fashion brand. Built with Three.js, GSAP and WebGL.">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600&family=Poppins:wght@700;800;900&display=swap" rel="stylesheet">
+  
+  <style>
+    /* Global Reset & Base Styling */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #0D0D0D;
+      color: #F5F5F5;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+    
+    /* Scroll Container height is controlled via main.js scroll mapping (1650vh) */
+    .scroll-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 1650vh;
+      pointer-events: none;
+      z-index: 1;
+    }
+    
+    /* WebGL Canvas */
+    canvas.webgl {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      outline: none;
+      z-index: 0;
+    }
+    
+    /* Loading Screen */
+    #loader-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #0D0D0D;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      transition: opacity 1s ease-out;
+    }
+    
+    #loader-logo {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 900;
+      font-size: 4rem;
+      letter-spacing: 0.5rem;
+      color: #F5F5F5;
+      margin-bottom: 20px;
+      position: relative;
+    }
+    
+    #loader-logo span {
+      color: #FF2D2D;
+    }
+    
+    .loader-bar-bg {
+      width: 250px;
+      height: 2px;
+      background: rgba(245, 245, 245, 0.1);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    
+    .loader-bar-fill {
+      width: 0%;
+      height: 100%;
+      background: #FF2D2D;
+      transition: width 0.1s ease-out;
+    }
+    
+    #loader-percentage {
+      font-size: 0.8rem;
+      letter-spacing: 0.3em;
+      color: rgba(245, 245, 245, 0.6);
+      text-transform: uppercase;
+    }
+    
+    /* Navbar styling */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 30px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+      pointer-events: auto;
+    }
+    
+    .logo {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 900;
+      font-size: 1.8rem;
+      letter-spacing: 0.3em;
+      color: #F5F5F5;
+      text-decoration: none;
+      transition: color 0.3s;
+      cursor: pointer;
+    }
+    
+    .logo span {
+      color: #FF2D2D;
+    }
+    
+    .nav-links {
+      display: flex;
+      gap: 30px;
+      list-style: none;
+      align-items: center;
+    }
+    
+    .nav-links a {
+      color: #F5F5F5;
+      text-decoration: none;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      transition: color 0.3s, transform 0.3s;
+      cursor: pointer;
+    }
+    
+    .nav-links a:hover {
+      color: #FF2D2D;
+    }
+    
+    .cart-btn {
+      position: relative;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      background: transparent;
+      border: none;
+      color: #F5F5F5;
+    }
+    
+    .cart-btn svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+      transition: fill 0.3s;
+    }
+    
+    .cart-btn:hover svg {
+      color: #FF2D2D;
+    }
+    
+    .cart-badge {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: #FF2D2D;
+      color: #F5F5F5;
+      border-radius: 50%;
+      width: 16px;
+      height: 16px;
+      font-size: 0.6rem;
+      font-weight: 600;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    
+    /* Overlays Manager */
+    #ui-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
+    }
+    
+    /* Interactive layer */
+    .interactive {
+      pointer-events: auto;
+    }
+    
+    /* Scene 1 Overlay: Times Square Hero Title */
+    .hero-title-container {
+      position: absolute;
+      top: 42%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      width: 90%;
+      max-width: 800px;
+      opacity: 0;
+      transition: opacity 1.5s ease;
+    }
+    
+    .hero-title-container.active {
+      opacity: 1;
+    }
+    
+    .hero-title {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 900;
+      font-size: 5rem;
+      letter-spacing: 0.4em;
+      color: #F5F5F5;
+      line-height: 1.1;
+      margin-bottom: 20px;
+      text-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
+    }
+    
+    .hero-subtitle {
+      font-size: 1.1rem;
+      letter-spacing: 0.5em;
+      color: #FF2D2D;
+      text-transform: uppercase;
+      font-weight: 400;
+      margin-bottom: 40px;
+      text-shadow: 0 0 20px rgba(0,0,0,0.8);
+    }
+    
+    /* Pulsing Scroll Indicator */
+    .scroll-indicator {
+      position: absolute;
+      bottom: 50px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      opacity: 0;
+      transition: opacity 1s;
+    }
+    
+    .scroll-indicator.active {
+      opacity: 1;
+    }
+    
+    .scroll-indicator span {
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      color: rgba(245, 245, 245, 0.6);
+    }
+    
+    .scroll-line {
+      width: 1px;
+      height: 50px;
+      background: rgba(245, 245, 245, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .scroll-line::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #FF2D2D;
+      animation: pulse-scroll 2s cubic-bezier(0.15, 0.85, 0.45, 1) infinite;
+    }
+    
+    @keyframes pulse-scroll {
+      0% { transform: translateY(-100%); }
+      100% { transform: translateY(100%); }
+    }
+    
+    /* Product Cards Overlay */
+    .product-cards-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    
+    .product-card {
+      position: absolute;
+      width: 280px;
+      background: rgba(13, 13, 13, 0.7);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+      padding: 24px;
+      pointer-events: auto;
+      opacity: 0;
+      transform: scale(0.9) translateY(20px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+    
+    .product-card.visible {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+    
+    .product-card-title {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #F5F5F5;
+      margin-bottom: 5px;
+    }
+    
+    .product-card-price {
+      font-size: 0.85rem;
+      color: #FF2D2D;
+      font-weight: 600;
+      margin-bottom: 15px;
+    }
+    
+    .product-card-desc {
+      font-size: 0.7rem;
+      color: rgba(245, 245, 245, 0.7);
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+    
+    .add-to-cart-btn {
+      width: 100%;
+      background: transparent;
+      border: 1px solid #F5F5F5;
+      color: #F5F5F5;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .add-to-cart-btn:hover {
+      background: #FF2D2D;
+      border-color: #FF2D2D;
+      color: #F5F5F5;
+      box-shadow: 0 0 15px rgba(255, 45, 45, 0.4);
+    }
+    
+    /* 3D Catalog Grid Overlay */
+    .catalog-grid-overlay {
+      position: absolute;
+      top: 50%;
+      left: 20%;
+      transform: translateY(-50%);
+      width: 450px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      opacity: 0;
+      transition: opacity 1s, transform 1s;
+      pointer-events: none;
+    }
+    
+    .catalog-grid-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    
+    .catalog-item-card {
+      background: rgba(13, 13, 13, 0.7);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 4px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    
+    .catalog-item-card:hover {
+      border-color: #FF2D2D;
+      transform: translateY(-5px);
+    }
+    
+    .catalog-item-img {
+      width: 100%;
+      height: 150px;
+      background: #1a1a1a;
+      background-size: cover;
+      background-position: center;
+      margin-bottom: 12px;
+      border-radius: 2px;
+    }
+    
+    .catalog-item-name {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #F5F5F5;
+      margin-bottom: 4px;
+    }
+    
+    .catalog-item-price {
+      font-size: 0.7rem;
+      color: #FF2D2D;
+      font-weight: 600;
+    }
+    
+    /* Interactive Information Panels in Office scene */
+    .office-panel {
+      position: absolute;
+      background: rgba(13, 13, 13, 0.7);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 30px;
+      width: 380px;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 1s, transform 1s;
+      pointer-events: none;
+    }
+    
+    .office-panel.active {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    
+    .office-panel h2 {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 800;
+      font-size: 1.4rem;
+      letter-spacing: 0.2em;
+      color: #F5F5F5;
+      margin-bottom: 15px;
+      text-transform: uppercase;
+    }
+    
+    .office-panel h2 span {
+      color: #FF2D2D;
+    }
+    
+    .office-panel p {
+      font-size: 0.75rem;
+      line-height: 1.6;
+      color: rgba(245, 245, 245, 0.8);
+      margin-bottom: 20px;
+    }
+    
+    .office-panel-left {
+      top: 50%;
+      left: 10%;
+      transform: translateY(-50%);
+    }
+    
+    .office-panel-right {
+      top: 50%;
+      right: 10%;
+      transform: translateY(-50%);
+    }
+    
+    /* Forms inside Panels */
+    .newsletter-form, .contact-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .form-input {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 12px;
+      color: #F5F5F5;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.75rem;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+    
+    .form-input:focus {
+      border-color: #FF2D2D;
+    }
+    
+    .form-btn {
+      background: #FF2D2D;
+      border: none;
+      color: #F5F5F5;
+      padding: 12px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .form-btn:hover {
+      box-shadow: 0 0 15px rgba(255, 45, 45, 0.5);
+    }
+    
+    /* Sliding Shopping Cart Drawer */
+    #cart-drawer {
+      position: fixed;
+      top: 0;
+      right: -420px;
+      width: 420px;
+      height: 100%;
+      background: #0D0D0D;
+      border-left: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: -10px 0 40px rgba(0, 0, 0, 0.8);
+      z-index: 1000;
+      transition: right 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+      pointer-events: auto;
+    }
+    
+    #cart-drawer.open {
+      right: 0;
+    }
+    
+    .cart-header {
+      padding: 30px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .cart-header h3 {
+      font-family: 'Poppins', sans-serif;
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+    
+    .close-cart-btn {
+      background: transparent;
+      border: none;
+      color: #F5F5F5;
+      font-size: 1.5rem;
+      cursor: pointer;
+      transition: color 0.3s;
+    }
+    
+    .close-cart-btn:hover {
+      color: #FF2D2D;
+    }
+    
+    .cart-items-list {
+      flex: 1;
+      padding: 30px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    
+    .cart-item {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      padding-bottom: 20px;
+    }
+    
+    .cart-item-img {
+      width: 60px;
+      height: 60px;
+      background: #1a1a1a;
+      border-radius: 2px;
+    }
+    
+    .cart-item-details {
+      flex: 1;
+    }
+    
+    .cart-item-name {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    
+    .cart-item-price {
+      font-size: 0.7rem;
+      color: #FF2D2D;
+      font-weight: 600;
+    }
+    
+    .cart-item-quantity {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    
+    .qty-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #F5F5F5;
+      width: 22px;
+      height: 22px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 0.7rem;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .qty-btn:hover {
+      border-color: #FF2D2D;
+      color: #FF2D2D;
+    }
+    
+    .qty-val {
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    
+    .cart-footer {
+      padding: 30px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    
+    .cart-summary-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    
+    .cart-summary-line.total {
+      font-weight: 600;
+      color: #F5F5F5;
+    }
+    
+    .checkout-btn {
+      width: 100%;
+      background: #FF2D2D;
+      color: #F5F5F5;
+      border: none;
+      padding: 16px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 0 15px rgba(255, 45, 45, 0.3);
+    }
+    
+    .checkout-btn:hover {
+      box-shadow: 0 0 25px rgba(255, 45, 45, 0.6);
+    }
+    
+    /* Cart Overlay background */
+    #cart-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+    }
+    
+    #cart-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0D0D0D;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 45, 45, 0.4);
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #FF2D2D;
+    }
+    
+    /* Responsive Adaptations */
+    @media (max-width: 768px) {
+      .navbar {
+        padding: 20px;
+      }
+      .logo {
+        font-size: 1.4rem;
+      }
+      .nav-links {
+        display: none; /* Hide standard links on mobile simple demo */
+      }
+      .hero-title {
+        font-size: 3rem;
+      }
+      .office-panel {
+        width: 90%;
+        left: 5% !important;
+        right: 5% !important;
+        top: auto;
+        bottom: 50px;
+        transform: translateY(10px);
+      }
+      .catalog-grid-overlay {
+        width: 90%;
+        left: 5%;
+      }
+      #cart-drawer {
+        width: 100%;
+        right: -100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Scroll Height Track Container -->
+  <div class="scroll-container"></div>
+
+  <!-- WebGL Render Canvas -->
+  <canvas class="webgl"></canvas>
+
+  <!-- Loading Animation screen -->
+  <div id="loader-screen">
+    <div id="loader-logo">VIARO<span>®</span></div>
+    <div class="loader-bar-bg">
+      <div class="loader-bar-fill" id="loader-bar"></div>
+    </div>
+    <div id="loader-percentage">L o a d i n g   0 %</div>
+  </div>
+
+  <!-- Global Navbar -->
+  <nav class="navbar interactive">
+    <a href="#" class="logo" id="home-nav-logo">VIARO<span>®</span></a>
+    <ul class="nav-links">
+      <li><a href="#hero">Times Square</a></li>
+      <li><a href="#men">Menswear</a></li>
+      <li><a href="#women">Womenswear</a></li>
+      <li><a href="#catalog">Catalog</a></li>
+      <li><a href="#about">About</a></li>
+    </ul>
+    <button class="cart-btn" id="cart-drawer-trigger">
+      <svg viewBox="0 0 24 24">
+        <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
+      </svg>
+      <div class="cart-badge" id="cart-badge-count">0</div>
+    </button>
+  </nav>
+
+  <!-- Canvas Overlay UI Layer -->
+  <div id="ui-overlay">
+    
+    <!-- Pulsing scroll cue -->
+    <div class="scroll-indicator active" id="scroll-indicator">
+      <span>Scroll to Begin</span>
+      <div class="scroll-line"></div>
+    </div>
+
+    <!-- Scene 1: Hero Entry Title -->
+    <div class="hero-title-container active" id="hero-title-panel">
+      <h1 class="hero-title">VIARO®</h1>
+      <div class="hero-subtitle">LIVE IN STYLE.</div>
+    </div>
+
+    <!-- 3D Float Product Cards (Mens Store, Womens Store, etc.) -->
+    <div class="product-cards-container" id="product-cards-layer">
+      <!-- Cards will be populated and positioned by Overlays.js -->
+    </div>
+
+    <!-- Scene 6: Catalog Overlays -->
+    <div class="catalog-grid-overlay" id="catalog-overlay-panel">
+      <!-- Grid items added by Catalog.js -->
+    </div>
+
+    <!-- Scene 8: Office Interior Panels -->
+    <!-- About Us Section (Left Wall) -->
+    <div class="office-panel office-panel-left" id="office-about-panel">
+      <h2>ABOUT <span>VIARO®</span></h2>
+      <p>VIARO® is a premium luxury fashion label defined by structural minimalism, monochromatic authority, and sleek urban aesthetics. Established in 2026, we create contemporary silhouettes built for the modern flow.</p>
+      <p>Every piece is a conversation of form and function. Made for the now, engineered for longevity.</p>
+    </div>
+
+    <!-- Contact & Newsletter Section (Right Wall/Reception Desk) -->
+    <div class="office-panel office-panel-right" id="office-contact-panel">
+      <h2>CONTACT <span>HQ</span></h2>
+      <p>Locate us at 104 Mercer St, Soho, NYC or contact our concierge via support@viaro.com.</p>
+      
+      <form class="newsletter-form interactive" id="newsletter-form" onsubmit="event.preventDefault(); alert('Subscribed to VIARO® Newsletter.');">
+        <input type="email" placeholder="NEWSLETTER EMAIL" class="form-input" required>
+        <button type="submit" class="form-btn">SUBSCRIBE</button>
+      </form>
+    </div>
+
+  </div>
+
+  <!-- Shopping Cart Drawer -->
+  <div id="cart-overlay"></div>
+  <div id="cart-drawer">
+    <div class="cart-header">
+      <h3>YOUR BAG</h3>
+      <button class="close-cart-btn" id="close-cart-trigger">&times;</button>
+    </div>
+    
+    <div class="cart-items-list" id="cart-items-container">
+      <!-- Dynamic cart items will go here -->
+      <div style="text-align: center; color: rgba(245,245,245,0.4); margin-top: 50px;">BAG IS EMPTY</div>
+    </div>
+    
+    <div class="cart-footer">
+      <div class="cart-summary-line">
+        <span>Concierge Shipping</span>
+        <span style="color: #FF2D2D;">COMPLIMENTARY</span>
+      </div>
+      <div class="cart-summary-line total">
+        <span>Estimated Total</span>
+        <span id="cart-total-value">$0.00</span>
+      </div>
+      <button class="checkout-btn interactive" id="checkout-btn">PROCEED TO CHECKOUT</button>
+    </div>
+  </div>
+
+  <!-- Load script bundle -->
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
